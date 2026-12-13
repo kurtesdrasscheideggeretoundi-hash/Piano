@@ -117,12 +117,14 @@ const opts=v=>I.map((x,i)=>`<option value="${i}" ${i===v?'selected':''}>${x[0]}<
 const shut=()=>['tp','mp','np'].forEach(i=>$(i).hidden=true);
 const toggle=i=>{const h=$(i).hidden;shut();$(i).hidden=!h};
 function ui(){$('tb').textContent='Piste '+(cur+1)+' ▾';$('tracks').innerHTML='';T.forEach((t,k)=>{const r=document.createElement('div');r.className='row';
-r.innerHTML=`<button class="${k===cur?'on':''}">Piste ${k+1} (${t.n.length})</button>`;r.firstChild.onclick=()=>{stop();cur=k;sel.clear();shut();ui()};$('tracks').append(r)});
+r.innerHTML=`<button class="${k===cur?'on':''}">Piste ${k+1} (${t.n.length})</button>`;r.firstChild.onclick=()=>{stop();cur=k;sel.clear();shut();ui()};
+const x=document.createElement('button');x.textContent='Effacer';x.style.flex='none';x.disabled=!t.n.length;x.style.opacity=t.n.length?1:.4;
+x.onclick=()=>{if(x.textContent==='Effacer'){x.textContent='Confirmer ?';return}stop();hist.push([k,t.n]);t.n=[];sel.clear();save();ui();say('Piste '+(k+1)+' effacée.')};r.append(x);$('tracks').append(r)});
 const t=T[cur],r=document.createElement('div');r.className='row';
-r.innerHTML=`<select aria-label="Instrument">${opts(t.i)}</select><button class="${t.m?'on':''}">Muet</button><button>Effacer</button>`;
-const[s,m,c]=r.children;s.onchange=()=>{t.i=+s.value;save();shut()};
+r.innerHTML=`<select aria-label="Instrument">${opts(t.i)}</select><button class="${t.m?'on':''}">Muet</button>`;
+const[s,m]=r.children;s.onchange=()=>{t.i=+s.value;save();shut()};
 m.onclick=()=>{stop();t.m=!t.m;save();ui()};
-c.onclick=()=>{if(c.textContent==='Effacer'){c.textContent='Confirmer ?';return}stop();hist.push([cur,t.n]);t.n=[];sel.clear();save();ui()};$('tracks').append(r);draw()}
+$('tracks').append(r);draw()}
 $('new').onclick=()=>{const b=$('new');if(b.textContent==='Tout effacer'){b.textContent='Confirmer : vider les 4 pistes';return}stop();T.forEach(t=>{t.n=[];t.m=false});hist=[];sel.clear();cur=0;save();b.textContent='Tout effacer';shut();ui();say('Les 4 pistes sont vides.')};
 $('tb').onclick=()=>{ui();toggle('tp')};$('mb').onclick=()=>toggle('mp');
 $('nb').onclick=()=>{toggle('np');draw()};$('nx').onclick=shut;
@@ -236,10 +238,12 @@ function zip(name,d){let c=~0;for(const b of d){c^=b;for(let k=0;k<8;k++)c=c>>>1
 const le=(v,n)=>num(v,n).reverse(),nm=[...new TextEncoder().encode(name)],info=[...le(20,2),...le(0,4),...le(33<<16,4),...le(c,4),...le(d.length,4),...le(d.length,4),...le(nm.length,2),0,0];
 const loc=[80,75,3,4,...info,...nm],cen=[80,75,1,2,20,0,...info,...le(0,4),...le(0,4),...le(0,4),...le(0,2),...nm];
 return new Blob([new Uint8Array(loc),d,new Uint8Array(cen),new Uint8Array([80,75,5,6,0,0,0,0,1,0,1,0,...le(cen.length,4),...le(loc.length+d.length,4),0,0])])}
+function note(t){say(t);const d=document.createElement('div');d.className='sheet';d.textContent=t+'  (toucher pour fermer)';d.style.padding='18px';d.onclick=()=>d.remove();document.body.append(d)}
 const dl=window.claude?claude.use('downloads'):Promise.resolve(null);let lib=null;dl.then(x=>lib=x);
 $('fs').onclick=async()=>{shut();try{await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch(e){if(!document.fullscreenElement)say('Plein écran indisponible ici.')}};
 $('exp').onclick=async()=>{stop();
-if(window.Android){if(!T.some(t=>t.n.length))return say('Enregistrez d’abord une piste.');return say(Android.save('mon-morceau-'+Date.now()+'.mid',btoa(String.fromCharCode(...midi()))))}if(!T.some(t=>t.n.length))return say('Enregistrez d’abord au moins une piste.');
+shut();if(window.Android){if(!T.some(t=>t.n.length))return note('Enregistrez d’abord une piste.');
+try{return note(Android.save('mon-morceau-'+Date.now()+'.mid',btoa(String.fromCharCode(...midi())))+' Dossier : Téléchargements.')}catch(e){return note('Échec : '+e.message)}}
 if(!lib&&!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([midi()],{type:'audio/midi'}));a.download='mon-morceau.mid';a.click();return say('Fichier MIDI téléchargé.')}
 if(!lib)return say('Téléchargement indisponible ici : ouvrez la page dans claude.ai, connecté.');
 try{await lib.save({filename:'mon-morceau.zip',data:zip('mon-morceau.mid',midi())});say('Fichier créé. Ouvrez le ZIP pour trouver le .mid.')}catch(e){say('Fichier non enregistré. Réessayez.')}};
