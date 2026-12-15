@@ -27,7 +27,7 @@ jobs:
           android {
             namespace 'com.piano.quatre'
             compileSdk 34
-            defaultConfig { applicationId 'com.piano.quatre'; minSdk 24; targetSdk 34; versionCode ${{ github.run_number }}; versionName '2.0' }
+            defaultConfig { applicationId 'com.piano.quatre'; minSdk 24; targetSdk 34; versionCode ${{ github.run_number }}; versionName '3.0' }
             signingConfigs { fixe { storeFile rootProject.file('piano.keystore'); storeType 'PKCS12'; storePassword 'scheidek2026'; keyAlias 'piano'; keyPassword 'scheidek2026' } }
             buildTypes { debug { signingConfig signingConfigs.fixe } }
           }
@@ -35,7 +35,7 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <application android:label="MIDI by Scheidek" android:icon="@drawable/icone" android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
-              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="sensorLandscape" android:configChanges="orientation|screenSize|keyboardHidden">
+              <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="fullSensor" android:configChanges="orientation|screenSize|keyboardHidden">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
                   <category android:name="android.intent.category.LAUNCHER"/>
