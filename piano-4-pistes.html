@@ -35,7 +35,8 @@ input[type=range]{flex:1;accent-color:var(--felt)}
 <div id="bar"><button id="tb">Piste 1 ▾</button><button id="rec" aria-label="Enregistrer">●</button><button id="play" aria-label="Écouter">▶</button><button id="ped">Péd.</button><input id="pos" type="range" min="0" max="1000" value="420" aria-label="Déplacer le clavier"><button id="mb" aria-label="Menu">☰</button></div>
 <div class="sheet" id="tp" hidden><div id="tracks"></div></div>
 <div class="sheet" id="mp" hidden>
-<div class="row">Touches <button id="zo">−</button><button id="zi">+</button><label>Tempo <input id="bpm" type="number" value="90" min="40" max="220" style="width:64px;background:var(--card)"></label><button id="met" class="on">Métronome</button></div>
+<div class="row">Touches <button id="zo">−</button><button id="zi">+</button></div><div class="row">Tempo <button id="b5m">−5</button><button id="b1m">−1</button><input id="bpm" type="number" value="90" min="40" max="220" style="width:64px;background:var(--card)"><button id="b1p">+1</button><button id="b5p">+5</button></div>
+<div class="row"><button id="mt">▶ Écouter le tempo</button><button id="met" class="on">Battre à l’enregistrement</button></div>
 <div class="row"><button id="nb" hidden>Notes</button><button id="undo">Annuler</button><button id="edb">Modifier l’enregistrement</button><button id="exp">Créer le MIDI</button><button id="new">Tout effacer</button><button id="fs">Plein écran</button></div></div>
 <div class="sheet" id="np" hidden><div id="rollw"><canvas id="roll" height="130"></canvas></div>
 <div class="row"><button id="all">Tout choisir</button><select id="chg"></select><button id="del">Supprimer</button><button id="nx">Fermer</button></div></div>
@@ -103,7 +104,7 @@ function tick(){const now=ac.currentTime-t0;
 while(qi<queue.length&&queue[qi].s<now+.2){const n=queue[qi++],w=t0+n.s,v=voice(n.p,n.i,Math.max(w,ac.currentTime));v.stop(w+n.d);live.push(v)}
 while(met&&mode==='rec'&&beat*60/bpm()<now+.2){const w=t0+beat*60/bpm(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=beat%4?900:1400;g.gain.setValueAtTime(.15,w);g.gain.exponentialRampToValueAtTime(.001,w+.05);o.connect(g).connect(ac.destination);o.start(w);o.stop(w+.06);beat++}
 if(mode==='play'&&now>Math.max(0,...queue.map(n=>n.s+n.d))+.3)stop()}
-function start(m){audio();stop();const lead=m==='rec'&&met?240/bpm():.1;t0=ac.currentTime+lead;mode=m;qi=0;beat=met&&m==='rec'?-4:0;
+function start(m){audio();stop();if(mtT)mtStop();const lead=m==='rec'&&met?240/bpm():.1;t0=ac.currentTime+lead;mode=m;qi=0;beat=met&&m==='rec'?-4:0;
 if(m==='rec')hist.push([cur,T[cur].n.slice()]);
 queue=T.flatMap((t,k)=>(only?!only.has(k):t.m)?[]:t.n.concat(t.n.flatMap(gen))).sort((a,b)=>a.s-b.s);timer=setInterval(tick,40);tick();
 shut();$(m==='rec'?'rec':'play').textContent='■';$(m==='rec'?'rec':'play').className='on';
@@ -142,6 +143,13 @@ $('chg').onchange=()=>{const v=$('chg').value;if(v!==''&&sel.size){sel.forEach(n
 $('del').onclick=()=>{if(!sel.size)return say('Choisissez d’abord des notes.');stop();hist.push([cur,T[cur].n]);T[cur].n=T[cur].n.filter(n=>!sel.has(n));sel.clear();save();ui()};
 $('undo').onclick=()=>{stop();const h=hist.pop();if(!h)return say('Rien à annuler.');T[h[0]].n=h[1];sel.clear();save();ui();say('Annulé.')};
 $('met').onclick=()=>{met=!met;$('met').className=met?'on':''};$('bpm').onchange=save;
+const setB=d=>{$('bpm').value=Math.min(220,Math.max(40,bpm()+d));save()};
+[['b5m',-5],['b1m',-1],['b1p',1],['b5p',5]].forEach(([i,d])=>$(i).onclick=()=>setB(d));
+let mtT=null;
+function mtStop(){clearInterval(mtT);mtT=null;$('mt').textContent='▶ Écouter le tempo';$('mt').className=''}
+function clickAt(w,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1400:900;g.gain.setValueAtTime(.2,w);g.gain.exponentialRampToValueAtTime(.001,w+.05);o.connect(g);g.connect(ac.destination);o.start(w);o.stop(w+.06)}
+$('mt').onclick=()=>{if(mtT)return mtStop();audio();let nx=ac.currentTime+.1,k=0;$('mt').textContent='■ Arrêter';$('mt').className='on';
+mtT=setInterval(()=>{while(nx<ac.currentTime+.15){clickAt(nx,k%4===0);k++;nx+=60/bpm()}},25)};
 $('ped').onclick=()=>{ped=!ped;$('ped').className=ped?'on':'';if(!ped&&ac)sus.splice(0).forEach(h=>end(h.p,h))};
 $('zi').onclick=()=>{ww=Math.min(110,ww+10);flush();build()};$('zo').onclick=()=>{ww=Math.max(32,ww-10);flush();build()};
 $('pos').oninput=scrollK;
