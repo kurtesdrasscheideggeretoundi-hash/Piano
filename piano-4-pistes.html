@@ -13,8 +13,8 @@ button,select,input{font:inherit;color:var(--ink)}
 button,select{background:var(--card);border:1px solid #8886;border-radius:8px;padding:8px 10px;min-height:38px}
 .on{background:var(--felt);color:#fff}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:4px 8px}
-#bar{display:flex;gap:4px;align-items:center;padding:4px 6px;flex:none}
-#bar button{padding:6px 9px;white-space:nowrap}#bar input{min-width:40px}
+#bar{display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding:2px 4px;flex:none;font-size:12px}#bar button{padding:2px 7px;min-height:30px;font-size:13px;white-space:nowrap}#bar input[type=range]{min-width:60px}
+#bar label{display:flex;align-items:center;gap:3px;flex:1;min-width:90px;font-size:11px}
 .sheet{position:fixed;z-index:5;left:6px;right:6px;top:calc(env(safe-area-inset-top,0px) + 50px);max-height:75%;overflow:auto;background:var(--card);border:1px solid #8886;border-radius:12px;padding:6px;box-shadow:0 8px 30px #0006}
 [hidden]{display:none!important}
 #ed{position:fixed;inset:0;z-index:6;background:#141a18;color:#eef2f0;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -27,25 +27,32 @@ button,select{background:var(--card);border:1px solid #8886;border-radius:8px;pa
 #edc{flex:none;max-height:45%;overflow:auto;background:var(--card);color:var(--ink)}
 #bar2{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:0 6px 4px;flex:none}#bar2 button{padding:4px 8px;min-height:34px}
 #bar2 label{display:flex;align-items:center;gap:4px;flex:1;min-width:130px;font-size:12px}
-#bpm{width:58px;background:var(--card);border:1px solid #8886;border-radius:8px;padding:4px;min-height:34px}
+#bpm{width:50px;background:var(--card);border:1px solid #8886;border-radius:8px;padding:2px;min-height:30px;font-size:13px}
+#hp{position:fixed;inset:0;z-index:8;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top,0px) 6px 20px}#hc{padding:0 8px;line-height:1.45;font-size:14px}#hc h3{margin:14px 0 4px;color:var(--felt)}#hc ul{margin:0;padding-left:18px}
 #tracks button{flex:1}#rollw{overflow:auto}
-#keys{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;border-top:5px solid var(--felt)}
+#keys{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;border-top:3px solid var(--felt)}
 .k{position:absolute;top:0;border-radius:0 0 7px 7px;border:1px solid #333;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px}
 .w{height:100%;background:#fbfaf6;color:#444}.b{height:60%;background:#161616;z-index:1}
 .k.dn{background:var(--felt)}
 input[type=range]{flex:1;accent-color:var(--felt)}
 </style></head><body>
-<div id="bar"><button id="tb">Piste 1 ▾</button><button id="rec" aria-label="Enregistrer">●</button><button id="play" aria-label="Écouter">▶</button><button id="ped">Péd.</button><input id="pos" type="range" min="0" max="1000" value="420" aria-label="Déplacer le clavier"><button id="mb" aria-label="Menu">☰</button></div>
-<div id="bar2"><button id="mt" aria-label="Écouter le tempo">♩ ▶</button><button id="b5m">−5</button><button id="b1m">−1</button><input id="bpm" type="number" value="90" min="40" max="220"><button id="b1p">+1</button><button id="b5p">+5</button>
-<label>Clavier <input id="vk" type="range" min="0" max="100" value="100"></label><label>Pistes <input id="vp" type="range" min="0" max="100" value="100"></label></div>
+<div id="bar"><button id="tb">Piste 1 ▾</button><button id="rec" aria-label="Enregistrer">●</button><button id="play" aria-label="Écouter">▶</button><button id="ped">Péd.</button><input id="pos" type="range" min="0" max="1000" value="420" aria-label="Déplacer le clavier"><button id="mb" aria-label="Menu">☰</button><button id="mt" aria-label="Écouter le tempo">♩ ▶</button><button id="b5m">−5</button><button id="b1m">−1</button><input id="bpm" type="number" value="90" min="40" max="220"><button id="b1p">+1</button><button id="b5p">+5</button>
+<label>Clav. <input id="vk" type="range" min="0" max="100" value="100"></label><label>Pist. <input id="vp" type="range" min="0" max="100" value="100"></label></div>
 <div class="sheet" id="tp" hidden><div id="tracks"></div></div>
 <div class="sheet" id="mp" hidden>
-<div class="row">Touches <button id="zo">−</button><button id="zi">+</button></div><div class="row"><button id="met" class="on">Battre à l’enregistrement</button></div>
+<div class="row">Touches <button id="zo">−</button><button id="zi">+</button></div><div class="row"><button id="met" class="on">Battre à l’enregistrement</button><button id="aide">Aide</button></div>
 <div class="row"><button id="nb" hidden>Notes</button><button id="undo">Annuler</button><button id="edb">Modifier l’enregistrement</button><button id="exp">Créer le MIDI</button><button id="new">Tout effacer</button><button id="fs">Plein écran</button></div></div>
 <div class="sheet" id="np" hidden><div id="rollw"><canvas id="roll" height="130"></canvas></div>
 <div class="row"><button id="all">Tout choisir</button><select id="chg"></select><button id="del">Supprimer</button><button id="nx">Fermer</button></div></div>
-<div class="row" id="msg" role="status">Choisissez une piste, puis ●.</div>
+<div id="msg" role="status" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:9;max-width:90%;padding:5px 12px;border-radius:14px;background:#000d;color:#fff;font-size:12px;pointer-events:none;text-align:center"></div>
 <div id="keys"></div>
+<div id="hp" hidden><div class="row"><b style="flex:1;font-size:16px">MIDI by Scheidek : aide</b><button id="hx">Fermer</button></div><div id="hc">
+<h3>1. Enregistrer une piste</h3><ul><li>Touchez <b>Piste 1 ▾</b> pour choisir la piste et son instrument (piano, orgue, flûte…).</li><li>Réglez le tempo, puis touchez <b>●</b> : 4 battements, puis jouez. Touchez-le encore pour arrêter.</li><li><b>▶</b> écoute l’enregistrement.</li></ul>
+<h3>2. Superposer les voix</h3><ul><li>Choisissez la piste 2 et enregistrez : les autres pistes jouent pendant ce temps.</li><li>Une piste peut contenir plusieurs notes à la fois (accords, soprano, alto, ténor, basse).</li><li><b>Piste ▾ → Effacer</b> supprime une seule piste ; <b>☰ → Tout effacer</b> vide les 4.</li></ul>
+<h3>3. Tempo et volumes</h3><ul><li><b>−5, −1, +1, +5</b> changent le tempo ; le bouton ♩ fait battre le métronome pour l’écouter.</li><li><b>Clav.</b> règle le volume de votre jeu, <b>Pist.</b> celui des pistes enregistrées.</li><li><b>Péd.</b> est la pédale, qui prolonge le son. Laissez-la éteinte en temps normal.</li></ul>
+<h3>4. Modifier l’enregistrement (☰)</h3><ul><li>Cochez les pistes à afficher ; les notes descendent vers le clavier pendant la lecture.</li><li><b>■</b> met en pause à l’endroit exact, <b>▶</b> reprend de là, <b>⏮</b> revient au début, <b>↶</b> annule la dernière modification.</li><li>Touchez une note : <b>Accord</b> propose des accords, <b>Note</b> règle durée, octave et début, <b>Autres</b> duplique, fait un arpège ou supprime.</li><li><b>Glissez</b> une note vers une autre touche pour la changer ; tirez le trait blanc du haut ou du bas pour sa durée.</li><li><b>Double toucher</b> sur une note : elle est dupliquée (accords de 5 sons).</li><li><b>Caler sur le tempo</b> remet les notes sur les battements (jouez avec le métronome).</li></ul>
+<h3>5. Créer le fichier MIDI</h3><ul><li><b>☰ → Créer le MIDI</b> : le fichier arrive dans le dossier Téléchargements, avec toutes les pistes.</li></ul>
+<p><i>Rideau noir en posant 3 doigts ? Désactivez la capture d’écran partielle à trois doigts dans les Paramètres du téléphone.</i></p></div></div>
 <div id="ed" hidden><div class="row"><b id="edt" style="flex:1"></b><button id="edz" aria-label="Retour au début">⏮</button><button id="edu" aria-label="Retour à l’état précédent">↶</button><button id="edp">▶</button><button id="eds">■</button><button id="edx">Fermer</button></div><div class="row" id="evs"></div><div id="ew"><div id="ein"><div id="ea"><div id="ec"></div></div><div id="ek"></div></div></div><div id="edc"></div></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -63,7 +70,7 @@ const I=[['Piano à queue',0,[1,.5,.25,.16,.09,.05,.03],.004,1.6,0,.25],
 let T=[0,1,2,3].map(()=>({i:0,m:false,n:[]})),cur=0,hist=[],sel=new Set(),ac,out,waves=[],mode=null,t0=0,timer,queue=[],qi=0,beat=0,ped=false,met=true;
 try{const s=JSON.parse(localStorage.getItem('p4'));if(s){T=s.T;$('bpm').value=s.bpm}}catch(e){}
 const save=()=>{try{localStorage.setItem('p4',JSON.stringify({T,bpm:$('bpm').value}))}catch(e){}};
-const say=t=>$('msg').textContent=t,bpm=()=>Math.min(220,Math.max(40,+$('bpm').value||90));
+let msgT;const say=t=>{const m=$('msg');m.textContent=t;m.hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>m.hidden=true,3500)},bpm=()=>Math.min(220,Math.max(40,+$('bpm').value||90));
 function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'interactive'});outK=ac.createGain();outP=ac.createGain();outK.connect(ac.destination);outP.connect(ac.destination);setVol();
 waves=I.map(x=>ac.createPeriodicWave(new Float32Array(x[2].length+1),new Float32Array([0,...x[2]])))}if(ac.state!=='running')ac.resume()}
 let outK,outP;const voices=new Set();
@@ -96,7 +103,7 @@ let most=0,cut=0;
 const finger=(t)=>move({pointerId:'t'+t.identifier,clientX:t.clientX,clientY:t.clientY});
 $('keys').addEventListener('touchstart',e=>{e.preventDefault();shut();if(!ptr.size)most=cut=0;for(const t of e.changedTouches){ptr.set('t'+t.identifier,null);finger(t)}most=Math.max(most,ptr.size)},{passive:false});
 $('keys').addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(ptr.has('t'+t.identifier))finger(t)},{passive:false});
-['touchend','touchcancel'].forEach(n=>$('keys').addEventListener(n,e=>{e.preventDefault();audio();for(const t of e.changedTouches){if(n==='touchcancel')cut++;release('t'+t.identifier)}say('Doigts reçus : '+most+' · coupés par le téléphone : '+cut)},{passive:false}));
+['touchend','touchcancel'].forEach(n=>$('keys').addEventListener(n,e=>{e.preventDefault();audio();for(const t of e.changedTouches){if(n==='touchcancel')cut++;release('t'+t.identifier)}0},{passive:false}));
 $('keys').onpointerdown=e=>{if(e.pointerType==='touch')return;shut();ptr.set(e.pointerId,null);move(e)};
 $('keys').onpointermove=e=>{if(ptr.has(e.pointerId))move(e)};
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerType!=='touch')release(e.pointerId)}));
@@ -148,6 +155,7 @@ $('chg').onchange=()=>{const v=$('chg').value;if(v!==''&&sel.size){sel.forEach(n
 $('del').onclick=()=>{if(!sel.size)return say('Choisissez d’abord des notes.');stop();hist.push([cur,T[cur].n]);T[cur].n=T[cur].n.filter(n=>!sel.has(n));sel.clear();save();ui()};
 $('undo').onclick=()=>{stop();const h=hist.pop();if(!h)return say('Rien à annuler.');T[h[0]].n=h[1];sel.clear();save();ui();say('Annulé.')};
 $('met').onclick=()=>{met=!met;$('met').className=met?'on':''};$('bpm').onchange=save;
+$('aide').onclick=()=>{shut();$('hp').hidden=false};$('hx').onclick=()=>$('hp').hidden=true;
 const setB=d=>{$('bpm').value=Math.min(220,Math.max(40,bpm()+d));save()};
 [['b5m',-5],['b1m',-1],['b1p',1],['b5p',5]].forEach(([i,d])=>$(i).onclick=()=>setB(d));
 let mtT=null;
