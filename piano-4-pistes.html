@@ -24,7 +24,10 @@ button,select{background:var(--card);border:1px solid #8886;border-radius:8px;pa
 .n{position:absolute;border-radius:7px;color:#fff;font-size:11px;display:flex;align-items:flex-end;justify-content:center;touch-action:none;-webkit-touch-callout:none;overflow:visible}.n:before{content:"";position:absolute;inset:0 -7px}
 .n.on{outline:3px solid #fff}.h{position:absolute;top:-32px;left:-8px;right:-8px;height:30px;touch-action:none}.h:after{content:"";position:absolute;left:8px;right:8px;top:24px;height:6px;background:#fff;border-radius:3px}
 .h.lo{top:auto;bottom:-32px}.h.lo:after{top:0}#ec{margin-bottom:34px}
-#edc{flex:none;max-height:38%;overflow:auto;background:var(--card);color:var(--ink)}
+#edc{flex:none;max-height:45%;overflow:auto;background:var(--card);color:var(--ink)}
+#bar2{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:0 6px 4px;flex:none}#bar2 button{padding:4px 8px;min-height:34px}
+#bar2 label{display:flex;align-items:center;gap:4px;flex:1;min-width:130px;font-size:12px}
+#bpm{width:58px;background:var(--card);border:1px solid #8886;border-radius:8px;padding:4px;min-height:34px}
 #tracks button{flex:1}#rollw{overflow:auto}
 #keys{flex:1;min-height:0;overflow:hidden;position:relative;touch-action:none;border-top:5px solid var(--felt)}
 .k{position:absolute;top:0;border-radius:0 0 7px 7px;border:1px solid #333;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-size:12px}
@@ -33,10 +36,11 @@ button,select{background:var(--card);border:1px solid #8886;border-radius:8px;pa
 input[type=range]{flex:1;accent-color:var(--felt)}
 </style></head><body>
 <div id="bar"><button id="tb">Piste 1 ▾</button><button id="rec" aria-label="Enregistrer">●</button><button id="play" aria-label="Écouter">▶</button><button id="ped">Péd.</button><input id="pos" type="range" min="0" max="1000" value="420" aria-label="Déplacer le clavier"><button id="mb" aria-label="Menu">☰</button></div>
+<div id="bar2"><button id="mt" aria-label="Écouter le tempo">♩ ▶</button><button id="b5m">−5</button><button id="b1m">−1</button><input id="bpm" type="number" value="90" min="40" max="220"><button id="b1p">+1</button><button id="b5p">+5</button>
+<label>Clavier <input id="vk" type="range" min="0" max="100" value="100"></label><label>Pistes <input id="vp" type="range" min="0" max="100" value="100"></label></div>
 <div class="sheet" id="tp" hidden><div id="tracks"></div></div>
 <div class="sheet" id="mp" hidden>
-<div class="row">Touches <button id="zo">−</button><button id="zi">+</button></div><div class="row">Tempo <button id="b5m">−5</button><button id="b1m">−1</button><input id="bpm" type="number" value="90" min="40" max="220" style="width:64px;background:var(--card)"><button id="b1p">+1</button><button id="b5p">+5</button></div>
-<div class="row"><button id="mt">▶ Écouter le tempo</button><button id="met" class="on">Battre à l’enregistrement</button></div>
+<div class="row">Touches <button id="zo">−</button><button id="zi">+</button></div><div class="row"><button id="met" class="on">Battre à l’enregistrement</button></div>
 <div class="row"><button id="nb" hidden>Notes</button><button id="undo">Annuler</button><button id="edb">Modifier l’enregistrement</button><button id="exp">Créer le MIDI</button><button id="new">Tout effacer</button><button id="fs">Plein écran</button></div></div>
 <div class="sheet" id="np" hidden><div id="rollw"><canvas id="roll" height="130"></canvas></div>
 <div class="row"><button id="all">Tout choisir</button><select id="chg"></select><button id="del">Supprimer</button><button id="nx">Fermer</button></div></div>
@@ -60,13 +64,14 @@ let T=[0,1,2,3].map(()=>({i:0,m:false,n:[]})),cur=0,hist=[],sel=new Set(),ac,out
 try{const s=JSON.parse(localStorage.getItem('p4'));if(s){T=s.T;$('bpm').value=s.bpm}}catch(e){}
 const save=()=>{try{localStorage.setItem('p4',JSON.stringify({T,bpm:$('bpm').value}))}catch(e){}};
 const say=t=>$('msg').textContent=t,bpm=()=>Math.min(220,Math.max(40,+$('bpm').value||90));
-function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'interactive'});out=ac.createGain();out.connect(ac.destination);
+function audio(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'interactive'});outK=ac.createGain();outP=ac.createGain();outK.connect(ac.destination);outP.connect(ac.destination);setVol();
 waves=I.map(x=>ac.createPeriodicWave(new Float32Array(x[2].length+1),new Float32Array([0,...x[2]])))}if(ac.state!=='running')ac.resume()}
-const voices=new Set();
-function voice(p,i,when){const d=I[i],o=ac.createOscillator(),g=ac.createGain(),vol=.12*2**((60-p)/48);
+let outK,outP;const voices=new Set();
+const setVol=()=>{if(outK){outK.gain.value=($('vk').value/100)**2;outP.gain.value=($('vp').value/100)**2}};['vk','vp'].forEach(i=>$(i).oninput=setVol);
+function voice(p,i,when,bus){const d=I[i],o=ac.createOscillator(),g=ac.createGain(),vol=.12*2**((60-p)/48);
 o.setPeriodicWave(waves[i]);o.frequency.value=440*2**((p-69)/12);
 g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+d[3]);g.gain.setTargetAtTime(vol*d[5],when+d[3],d[4]/(d[5]?1:2));
-o.connect(g);g.connect(out);o.start(when);
+o.connect(g);g.connect(bus||outK);o.start(when);
 const v={o,stop(t){g.gain.setTargetAtTime(0,t,d[6]/4);o.stop(t+d[6]*1.5+.05)}};
 voices.add(v);o.onended=()=>{voices.delete(v);g.disconnect()};
 if(voices.size>32){const old=voices.values().next().value;voices.delete(old);old.stop(ac.currentTime)}
@@ -101,7 +106,7 @@ addEventListener('gesturestart',e=>e.preventDefault());
 // lecture et enregistrement
 let live=[],resumeAt=0,playAt=0;
 function tick(){const now=ac.currentTime-t0;
-while(qi<queue.length&&queue[qi].s<now+.2){const n=queue[qi++],w=t0+n.s,v=voice(n.p,n.i,Math.max(w,ac.currentTime));v.stop(w+n.d);live.push(v)}
+while(qi<queue.length&&queue[qi].s<now+.2){const n=queue[qi++],w=t0+n.s,v=voice(n.p,n.i,Math.max(w,ac.currentTime),outP);v.stop(w+n.d);live.push(v)}
 while(met&&mode==='rec'&&beat*60/bpm()<now+.2){const w=t0+beat*60/bpm(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=beat%4?900:1400;g.gain.setValueAtTime(.15,w);g.gain.exponentialRampToValueAtTime(.001,w+.05);o.connect(g).connect(ac.destination);o.start(w);o.stop(w+.06);beat++}
 if(mode==='play'&&now>Math.max(0,...queue.map(n=>n.s+n.d))+.3)stop()}
 function start(m){audio();stop();if(mtT)mtStop();const lead=m==='rec'&&met?240/bpm():.1;t0=ac.currentTime+lead;mode=m;qi=0;beat=met&&m==='rec'?-4:0;
@@ -146,9 +151,9 @@ $('met').onclick=()=>{met=!met;$('met').className=met?'on':''};$('bpm').onchange
 const setB=d=>{$('bpm').value=Math.min(220,Math.max(40,bpm()+d));save()};
 [['b5m',-5],['b1m',-1],['b1p',1],['b5p',5]].forEach(([i,d])=>$(i).onclick=()=>setB(d));
 let mtT=null;
-function mtStop(){clearInterval(mtT);mtT=null;$('mt').textContent='▶ Écouter le tempo';$('mt').className=''}
+function mtStop(){clearInterval(mtT);mtT=null;$('mt').textContent='♩ ▶';$('mt').className=''}
 function clickAt(w,acc){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=acc?1400:900;g.gain.setValueAtTime(.2,w);g.gain.exponentialRampToValueAtTime(.001,w+.05);o.connect(g);g.connect(ac.destination);o.start(w);o.stop(w+.06)}
-$('mt').onclick=()=>{if(mtT)return mtStop();audio();let nx=ac.currentTime+.1,k=0;$('mt').textContent='■ Arrêter';$('mt').className='on';
+$('mt').onclick=()=>{if(mtT)return mtStop();audio();let nx=ac.currentTime+.1,k=0;$('mt').textContent='♩ ■';$('mt').className='on';
 mtT=setInterval(()=>{while(nx<ac.currentTime+.15){clickAt(nx,k%4===0);k++;nx+=60/bpm()}},25)};
 $('ped').onclick=()=>{ped=!ped;$('ped').className=ped?'on':'';if(!ped&&ac)sus.splice(0).forEach(h=>end(h.p,h))};
 $('zi').onclick=()=>{ww=Math.min(110,ww+10);flush();build()};$('zo').onclick=()=>{ww=Math.max(32,ww-10);flush();build()};
@@ -158,7 +163,7 @@ const N=['Do','Do#','Ré','Mi♭','Mi','Fa','Fa#','Sol','La♭','La','Si♭','Si
 function gen(m){const c=m.c;if(!c)return[];let a=Q[c.q][1].map(x=>48+12*c.oct+c.r+x);for(let k=0;k<c.inv;k++)a.push(a.shift()+12);
 if(c.st===2)a.reverse();if(c.st===3)a=a.concat(a.slice(1,-1).reverse());
 const len=m.d*c.len,step=c.st?len/a.length:0;return a.map((p,k)=>({p,i:m.i,s:m.s+k*step,d:len-k*step}))}
-let only=null,vis=new Set([0,1,2,3]);
+let openG=null,only=null,vis=new Set([0,1,2,3]);
 const trackOf=n=>T.findIndex(t=>t.n.includes(n)),shown=()=>T.flatMap((t,k)=>vis.has(k)?t.n:[]);
 function filters(){const r=$('evs');r.innerHTML='';[0,1,2,3].forEach(k=>{const b=btn('Piste '+(k+1),()=>{vis.has(k)?vis.delete(k):vis.add(k);pick=null;stop();edit()});if(vis.has(k)){b.textContent='✓ '+(k+1);b.style.cssText='background:'+COL[k]+';color:#fff'}r.append(b)});
 r.append(btn('Toutes',()=>{vis=new Set([0,1,2,3]);pick=null;stop();edit()}),btn('Caler sur le tempo',()=>{stop();const q=60/bpm()/4;shown().forEach(n=>{const s=Math.round(n.s/q)*q,e=Math.max(s+q,Math.round((n.s+n.d)/q)*q);n.s=s;n.d=e-s});save();ui();edit()}))}
@@ -209,15 +214,16 @@ const m=group().find(n=>n.root)||pick,has=(r,q)=>Q[q][1].some(v=>(r+v)%12===m.p%
 const all=N.flatMap((_,r)=>Q.map((x,q)=>[r,q])),usual=['0,0','2,1','4,1','5,0','7,0','9,1','7,2'];
 let sug=all.filter(c=>has(...c)&&usual.includes(c.join()));if(!sug.length)sug=all.filter(c=>has(...c)&&c[1]<2);
 const sel2=document.createElement('select');sel2.innerHTML='<option>Autre…</option>'+all.map((c,k)=>`<option value="${k}">${N[c[0]]+Q[c[1]][0]}</option>`).join('');sel2.onchange=()=>chord(...all[sel2.value]);
-line('Accord :',...sug.map(c=>btn(N[c[0]]+Q[c[1]][0],()=>chord(...c),m.c0===c.join())),sel2);
-line(name(pick.p)+' · durée',btn('−',()=>{pick.d=Math.max(.1,pick.d-.2);change()}),btn('+',()=>{pick.d+=.2;change()}),
-btn('Plus grave',()=>{pick.p=Math.max(36,pick.p-12);change();hear()}),btn('Plus aigu',()=>{pick.p=Math.min(96,pick.p+12);change();hear()}));
 const si=document.createElement('select');si.innerHTML=opts(pick.i);si.onchange=()=>{group().forEach(n=>n.i=+si.value);change();hear()};
 const start2=dt=>{let g=group().filter(n=>!n.root);if(!g.length)g=[pick];g.forEach(n=>{const end=n.s+n.d;n.s=Math.max(0,Math.min(end-.1,n.s+dt));n.d=end-n.s});change()};
-line('Début de l’accord :',btn('Plus tôt',()=>start2(-.2)),btn('Plus tard',()=>start2(.2)));
-line(btn('Dupliquer',()=>dup(pick)),btn('Arpège',()=>{const g=group().sort((x,y)=>x.p-y.p),st=Math.min(...g.map(n=>n.s)),end=Math.max(...g.map(n=>n.s+n.d));g.forEach((n,k)=>{n.s=st+k*(end-st)/g.length;n.d=end-n.s});change();hear()}),
+const G=(k,t)=>btn(t+(openG===k?' ▴':' ▾'),()=>{openG=openG===k?null:k;edit()},openG===k);
+line(name(pick.p),G('a','Accord'),G('n','Note'),G('j','Autres'),btn('✕',()=>{pick=null;edit()}));
+if(openG==='a')line('',...sug.map(c=>btn(N[c[0]]+Q[c[1]][0],()=>chord(...c),m.c0===c.join())),sel2);
+if(openG==='n'){line('Durée',btn('−',()=>{pick.d=Math.max(.1,pick.d-.2);change()}),btn('+',()=>{pick.d+=.2;change()}),btn('Plus grave',()=>{pick.p=Math.max(36,pick.p-12);change();hear()}),btn('Plus aigu',()=>{pick.p=Math.min(96,pick.p+12);change();hear()}));
+line('Début de l’accord',btn('Plus tôt',()=>start2(-.2)),btn('Plus tard',()=>start2(.2)))}
+if(openG==='j'){line(btn('Dupliquer',()=>dup(pick)),btn('Arpège',()=>{const g=group().sort((x,y)=>x.p-y.p),st=Math.min(...g.map(n=>n.s)),end=Math.max(...g.map(n=>n.s+n.d));g.forEach((n,k)=>{n.s=st+k*(end-st)/g.length;n.d=end-n.s});change();hear()}),
 btn('Plaqué',()=>{const g=group(),st=Math.min(...g.map(n=>n.s)),end=Math.max(...g.map(n=>n.s+n.d));g.forEach(n=>{n.s=st;n.d=end-st});change();hear()}),
-btn('Supprimer',()=>{hist.push([cur,T[cur].n]);T[cur].n=T[cur].n.filter(n=>n!==pick);pick=null;change()}),si);
+btn('Supprimer',()=>{hist.push([cur,T[cur].n]);T[cur].n=T[cur].n.filter(n=>n!==pick);pick=null;change()}));line('Instrument',si)}
 a.scrollTop=$('ec').offsetHeight-(pick.s-base)*PX-a.clientHeight+42;
 const x=pos(pick.p)[0],v=$('ew');if(x<v.scrollLeft+20||x>v.scrollLeft+v.clientWidth-40)v.scrollLeft=x-v.clientWidth/2}
 let tapN=null,tapT;
@@ -259,5 +265,5 @@ try{return note(Android.save('mon-morceau-'+Date.now()+'.mid',btoa(String.fromCh
 if(!lib&&!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([midi()],{type:'audio/midi'}));a.download='mon-morceau.mid';a.click();return say('Fichier MIDI téléchargé.')}
 if(!lib)return say('Téléchargement indisponible ici : ouvrez la page dans claude.ai, connecté.');
 try{await lib.save({filename:'mon-morceau.zip',data:zip('mon-morceau.mid',midi())});say('Fichier créé. Ouvrez le ZIP pour trouver le .mid.')}catch(e){say('Fichier non enregistré. Réessayez.')}};
-build();ui();addEventListener('resize',()=>{scrollK();if(!$('np').hidden)draw()});
+build();ui();addEventListener('resize',()=>{scrollK();if(!$('np').hidden)draw();if(!$('ed').hidden&&mode!=='play')edit()});
 </script></body></html>
